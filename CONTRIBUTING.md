@@ -51,6 +51,8 @@ Or to just run a quick build, use:
 pnpm run build
 ```
 
+See [docs/build.md](docs/build.md) for the full build pipeline, per-target scripts, and troubleshooting.
+
 ### Watch
 
 During development you can use a watcher to make builds on changes quick and easy. From a terminal, where you have cloned the repository, execute the following command:

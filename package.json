@@ -4883,7 +4883,7 @@
 					},
 					"gitlens.ai.enabled": {
 						"type": "boolean",
-						"default": true,
+						"default": false,
 						"markdownDescription": "%config.ai.enabled.markdownDescription%",
 						"scope": "window",
 						"order": 2,

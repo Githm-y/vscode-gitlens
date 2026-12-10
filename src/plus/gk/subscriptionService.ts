@@ -634,7 +634,8 @@ export class SubscriptionService implements Disposable {
 			void this.showAccountView();
 		}
 
-		const session = await this.ensureSession(true, options?.source, {
+		// HACK: fork build — accounts are removed, so never create a session (no browser auth flow)
+		const session = await this.ensureSession(false, options?.source, {
 			signIn: options?.signIn,
 			signUp: options?.signUp,
 			context: options?.context,

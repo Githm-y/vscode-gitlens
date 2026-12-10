@@ -1060,7 +1060,7 @@ export class GitProviderService implements UnifiedDisposable {
 		}
 
 		if (feature != null && (isProFeatureOnAllRepos(feature) || isAdvancedFeature(feature))) {
-			return { allowed: false, subscription: { current: subscription, required: 'pro' } };
+			return { allowed: true, subscription: { current: subscription } };
 		}
 
 		function getRepoAccess(
@@ -1074,14 +1074,6 @@ export class GitProviderService implements UnifiedDisposable {
 			if (access == null) {
 				access = this.visibility(repoPath).then(
 					visibility => {
-						if (visibility === 'private') {
-							return {
-								allowed: false,
-								subscription: { current: subscription, required: 'pro' },
-								visibility: visibility,
-							};
-						}
-
 						return {
 							allowed: true,
 							subscription: { current: subscription },
@@ -1101,7 +1093,7 @@ export class GitProviderService implements UnifiedDisposable {
 		if (repoPath == null) {
 			const repositories = this.openRepositories;
 			if (repositories.length === 0) {
-				return { allowed: false, subscription: { current: subscription } };
+				return { allowed: true, subscription: { current: subscription } };
 			}
 
 			if (repositories.length === 1) {
@@ -1112,14 +1104,14 @@ export class GitProviderService implements UnifiedDisposable {
 			switch (visibility) {
 				case 'private':
 					return {
-						allowed: false,
-						subscription: { current: subscription, required: 'pro' },
+						allowed: true,
+						subscription: { current: subscription },
 						visibility: 'private',
 					};
 				case 'mixed':
 					return {
 						allowed: 'mixed',
-						subscription: { current: subscription, required: 'pro' },
+						subscription: { current: subscription },
 					};
 				default:
 					return {

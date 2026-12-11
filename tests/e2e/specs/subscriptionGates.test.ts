@@ -75,10 +75,6 @@ function graphTree(webview: FrameLocator): Locator {
 	return webview.getByRole('tree', { name: 'Commit graph' });
 }
 
-function previewBanner(webview: FrameLocator): Locator {
-	return webview.locator('gl-graph-preview-banner [role="status"]');
-}
-
 function previewEndedHeading(webview: FrameLocator): Locator {
 	return webview.getByRole('heading', { name: 'Commit Graph Preview Ended' });
 }
@@ -100,7 +96,6 @@ test.describe('Subscription gates — Commit Graph', () => {
 
 		const webview = await openGraph(vscode);
 		await expect(graphTree(webview)).toBeVisible({ timeout: graphTimeout });
-		await expect(previewBanner(webview)).toBeVisible();
 		await expect(webview.locator('gl-graph-access-account')).toHaveCount(0);
 		await expect(webview.locator('gl-graph-gate')).toHaveCount(0);
 
@@ -201,7 +196,6 @@ test.describe('Subscription gates — Commit Graph transitions without reopening
 
 		const webview = await openGraph(vscode);
 		await expect(graphTree(webview)).toBeVisible({ timeout: graphTimeout });
-		await expect(previewBanner(webview)).toBeVisible();
 
 		await simulate(vscode, { state: community, featurePreviews: { status: 'active', durationSeconds: 5 } });
 		await expect(graphTree(webview)).toBeVisible();

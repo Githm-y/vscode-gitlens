@@ -155,7 +155,6 @@ import './components/gl-graph-coachmark.js';
 import './components/gl-graph-details-panel.js';
 import './components/gl-graph-feedback-dialog.js';
 import './components/gl-graph-health-banner.js';
-import './components/gl-graph-preview-banner.js';
 import './components/gl-graph-jump-toast.js';
 import './components/gl-graph-kanban.js';
 import './components/gl-graph-keyboard-shortcuts.js';
@@ -3040,7 +3039,6 @@ export class GraphApp extends SignalWatcher(LitElement) {
 							`
 						: nothing
 				}
-				<gl-graph-preview-banner></gl-graph-preview-banner>
 				<gl-graph-health-banner @gl-graph-show-git-health=${this.handleShowGitHealth}></gl-graph-health-banner>
 				<gl-graph-wrapper
 					.anchorShas=${this.activeAnchorShas}

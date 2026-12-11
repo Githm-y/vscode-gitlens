@@ -181,6 +181,8 @@ export type GraphCommandsContext = {
 	showRemoteRefs: (repoPath: string | undefined, remoteName: string) => void;
 	updatePinnedRef: (repoPath: string | undefined, ref: GraphPinnedRef | null) => void;
 	_undoCommit: (ref: GitRevisionReference, worktreePath: string | undefined) => Promise<void>;
+	/** KEEP: see the webview's `waitForFocusSettled` — context-menu pickers open after focus returns. */
+	waitForFocusSettled: () => Promise<void>;
 	/** Fires the warm `GraphNavigationService.onRequestAction`/`onRequestOpenCompareMode` events —
 	 *  see `GraphWebviewProvider.createGraphCommandsContext()`. Every caller here is a warm,
 	 *  already-open-graph command, so there's no cold/bootstrap counterpart to route through. */
@@ -721,10 +723,12 @@ export class GraphCommands {
 	@command('gitlens.graph.cherryPick')
 	@command('gitlens.graph.cherryPick.multi')
 	@debug()
-	private cherryPick(item?: GraphItemContext) {
+	private async cherryPick(item?: GraphItemContext) {
 		const { selection } = this.getGraphItemRefs(item, 'revision');
-		if (selection == null) return Promise.resolve();
+		if (selection == null) return;
 
+		// KEEP: this runs from the native context menu, which blurs the webview — see `waitForFocusSettled`.
+		await this.context.waitForFocusSettled();
 		return RepoActions.cherryPick(selection[0].repoPath, selection);
 	}
 

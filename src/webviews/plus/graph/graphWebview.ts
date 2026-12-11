@@ -392,6 +392,9 @@ const mergeMethodsByName: Record<NonNullable<MergePullRequestParams['mergeMethod
 	rebase: PullRequestMergeMethod.Rebase,
 };
 
+/** KEEP: bound on the focus-report wait — the report is debounced on its way here. */
+const focusSettleTimeoutMs = 500;
+
 type CancellableOperations =
 	| 'branchState'
 	| 'branchStateOnly'
@@ -542,6 +545,7 @@ export class GraphWebviewProvider implements WebviewProvider<State, State, Graph
 	/** True while the last rows walk's failure still stands — mirrors what the webview holds, so the
 	 *  `save-last` slot can never replay a stale wedge over a graph that has since loaded. */
 	private _rowsFailed = false;
+	private _webviewFocused: boolean | undefined;
 	/** Git etag as of the BOOTSTRAP `getState` build — the state baked into the webview's HTML. Every
 	 *  (re)booting client starts from that frozen snapshot: the first boot (where a build before repo
 	 *  discovery completes bakes a no-repository State, and the `stateChanged` push discovery triggers
@@ -664,6 +668,9 @@ export class GraphWebviewProvider implements WebviewProvider<State, State, Graph
 			// view can filter to the one it's showing instead of re-fetching on every repo's change.
 			this.container.gitHealth.onDidChange(repoPath => this._gitHealthChangedEvent.fire({ repoPath: repoPath })),
 			this.container.subscription.onDidChangeFeaturePreview(this.onFeaturePreviewChanged, this),
+			this.host.onDidChangeFocus(focused => {
+				this._webviewFocused = focused;
+			}),
 			this.container.git.onDidChangeMergeTargets(e => this._mergeTarget.onMergeTargetsChanged(e)),
 			// The bar's primary continue swaps between automatic/manual with the session
 			this.container.autoRebase.onDidChange(e => {
@@ -846,6 +853,32 @@ export class GraphWebviewProvider implements WebviewProvider<State, State, Graph
 		};
 	}
 
+	// KEEP: a native context menu blurs the webview; a picker it opens needs the focus back first (see `waitForFocusSettled`).
+	private async waitForFocusSettled(): Promise<void> {
+		// KEEP: unknown counts as pending — the first report only lands after the user's first focus event
+		if (this._webviewFocused === true) return;
+
+		await new Promise<void>(resolve => {
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			let subscription: Disposable | undefined;
+
+			const finish = (): void => {
+				if (timer != null) {
+					clearTimeout(timer);
+				}
+				subscription?.dispose();
+				resolve();
+			};
+
+			timer = setTimeout(finish, focusSettleTimeoutMs);
+			subscription = this.host.onDidChangeFocus(focused => {
+				if (focused) {
+					finish();
+				}
+			});
+		});
+	}
+
 	/** Collaborator surface {@link GraphCommands} reaches for. `getRepository`/`getSession`/
 	 *  `getActiveSelection` read live provider state (it changes over the webview's life); the rest
 	 *  forward to provider methods that stay here — column/scroll config, WIP drafts, selection,
@@ -874,6 +907,7 @@ export class GraphWebviewProvider implements WebviewProvider<State, State, Graph
 			showRemoteRefs: (repoPath, remoteName) => this.showRemoteRefs(repoPath, remoteName),
 			updatePinnedRef: (repoPath, ref) => this.updatePinnedRef(repoPath, ref),
 			_undoCommit: (ref, worktreePath) => this._undoCommit(ref, worktreePath),
+			waitForFocusSettled: () => this.waitForFocusSettled(),
 			fireRequestAction: params => this._requestActionEvent.fire(params),
 			fireRequestOpenCompareMode: params => this._requestOpenCompareModeEvent.fire(params),
 		};
